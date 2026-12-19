@@ -205,18 +205,21 @@ run_convert() {
   fi
   local p_snap="$(model_cache_dir)/snapshots/$(snapshot_rev)"
   [[ -d "$p_snap" ]] || die "PixelML snapshot missing at $p_snap (run --only download first)"
+  local e_snap="$(engram_cache_dir)/snapshots/$(engram_rev)"
+  [[ -s "$e_snap/model-00047-of-00048.safetensors" && -s "$e_snap/model-00048-of-00048.safetensors" ]] || die "Engram shards missing at $e_snap (run --only download first; converter shard 47 reads layers.{1,14}.engram.* from them)"
   [[ -d "$EXL3_BUILD_DIR/site-packages/exllamav3" ]] || die "ExLlamaV3 build missing (run --only exl3 first)"
   mkdir -p "$CONVERTED_DIR"
   log "Converting 622 backbone non-routed + 4-bit EXL3 mtp.{0,1,2} into $CONVERTED_DIR (resumable per shard)..."
   docker run --rm --gpus all --ipc=host \
     -v "$p_snap:/in:ro" \
+    -v "$e_snap:/engram:ro" \
     -v "$CONVERTED_DIR:/out" \
     -v "$EXL3_BUILD_DIR/site-packages:/exl3:ro" \
     -v "$PWD/tools:/tools:ro" \
     -e PYTHONPATH="/exl3" \
     -e HF_HUB_DISABLE_TELEMETRY=1 \
     "$BASE_IMAGE" \
-    python3 /tools/convert_pixelml_to_tf.py --input /in --output /out --mtp-expert-bits "$MTP_EXPERT_BITS"
+    python3 /tools/convert_pixelml_to_tf.py --src-model /in --src-engram /engram --dst /out --mtp-expert-bits "$MTP_EXPERT_BITS"
 }
 
 run_stage() {
