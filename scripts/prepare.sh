@@ -26,7 +26,7 @@ while (( $# )); do
   case "$1" in
     --only) shift; ONLY="${1:-}" ;;
     --force-verify) FORCE_VERIFY=1 ;;
-    --single-node-convert) CONVERT_PARALLEL=0 ;;
+    --single-node-convert) warn "--single-node-convert is currently a no-op: conversion always runs as one local docker job (CONVERT_PARALLEL is reserved for a future 2-node split)" ;;
     -h|--help) awk 'NR > 1 && /^#/ { sub(/^# ?/, ""); print; next } NR > 1 { exit }' "$0"; exit 0 ;;
     *) die "unknown argument: $1" ;;
   esac

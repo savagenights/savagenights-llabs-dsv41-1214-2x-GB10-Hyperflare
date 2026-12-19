@@ -32,5 +32,5 @@ MEMGUARD_GIB=2.5
 MEMGUARD_HOLD_S=4
 MEMGUARD_HARD_GIB=1.0
 
-# Set CONVERT_PARALLEL=0 to run EXL3 conversion on primary Spark only (~75 min vs ~45 min 2-Spark)
+# Reserved for a future 2-node conversion split (currently conversion always runs as one local docker job)
 CONVERT_PARALLEL=1

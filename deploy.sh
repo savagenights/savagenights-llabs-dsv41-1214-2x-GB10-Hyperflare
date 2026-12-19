@@ -48,6 +48,15 @@ while (( $# )); do
   shift
 done
 
+if (( DRY_RUN )) && [[ -z "$CLI_WORKER" && ! -f scripts/local.sh ]]; then
+  echo "[dry-run] Would run phases: preflight -> flare -> recipes -> download -> exl3 -> convert -> stage -> export"
+  (( INSTALL_AUTOSTART )) && echo "[dry-run] Would install & enable systemd user unit dsv41-1214-hyperflare.service (Linger=yes)"
+  (( DO_START )) && echo "[dry-run] Would start Hyperflare TP=2 on :8889 (rendezvous :29600)"
+  (( DO_SMOKE )) && echo "[dry-run] Would run tools/smoke_test.py against http://127.0.0.1:8889"
+  echo "[dry-run] No scripts/local.sh found; pass --worker user@<secondary-200g-ip> to configure a real deploy."
+  exit 0
+fi
+
 if [[ ! -f scripts/local.sh ]]; then
   if [[ -n "$CLI_WORKER" ]]; then
     cp scripts/local.sh.example scripts/local.sh

@@ -296,7 +296,7 @@ def classify_shard_tensors(hdr: dict):
             raw_copy.append(k)
             handled.add(k)
             continue
-        # MTP DSpark routed experts: packed MXFP4 (I8 + F8_E8M0) in PixelML -> 2-bit EXL3
+        # MTP DSpark routed experts: packed MXFP4 (I8 + F8_E8M0) in PixelML -> 4-bit EXL3 (K=4)
         if k.startswith("mtp.") and ".ffn.experts." in k:
             if k.endswith(".weight"):
                 pref = k[: -len(".weight")]
